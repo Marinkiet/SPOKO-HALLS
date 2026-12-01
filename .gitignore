@@ -1,0 +1,10 @@
+node_modules
+dist
+.vite
+.env
+.env.local
+*.log
+.DS_Store
+**/.DS_Store
+# Raw source media (large, third-party). The app uses the processed files in public/.
+img/

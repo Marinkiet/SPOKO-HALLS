@@ -1,0 +1,19 @@
+{
+  "enabled": true,
+  "name": "Format Check",
+  "description": "Runs the Prettier format check whenever a source file is saved.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "src/**/*.ts",
+      "src/**/*.tsx",
+      "src/**/*.css"
+    ]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "npm run format:check",
+    "timeout": 60
+  }
+}

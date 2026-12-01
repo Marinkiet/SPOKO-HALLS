@@ -1,0 +1,20 @@
+{
+  "enabled": true,
+  "name": "Artwork Schema Check",
+  "description": "Runs the artwork data schema and brand-safety test when artwork data or types change.",
+  "version": "2",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "src/data/artworks.ts",
+      "src/types.ts"
+    ]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "npx vitest --run src/data/artworks.test.ts",
+    "timeout": 60
+  },
+  "workspaceFolderName": "Kiroween",
+  "shortName": "exhibit-schema-check"
+}

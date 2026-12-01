@@ -1,0 +1,18 @@
+{
+  "enabled": true,
+  "name": "TypeScript Check",
+  "description": "Runs the TypeScript compiler whenever a source file is saved.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "src/**/*.ts",
+      "src/**/*.tsx"
+    ]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "npm run typecheck",
+    "timeout": 120
+  }
+}

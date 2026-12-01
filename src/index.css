@@ -1,0 +1,630 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #101014;
+  color: #e9e3d8;
+  font-family: Inter, system-ui, sans-serif;
+  overscroll-behavior: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Atmosphere ---------- */
+.fog {
+  position: absolute;
+  left: -30%;
+  width: 160%;
+  height: 55%;
+  filter: blur(40px);
+  opacity: 0.16;
+  background: radial-gradient(ellipse at center, #e9e3d8 0%, rgba(233, 227, 216, 0) 65%);
+}
+.fog-a {
+  bottom: -12%;
+  animation: fog-drift 46s ease-in-out infinite alternate;
+}
+.fog-b {
+  bottom: 8%;
+  opacity: 0.09;
+  background: radial-gradient(ellipse at center, #a79bd0 0%, rgba(41, 33, 61, 0) 65%);
+  animation: fog-drift 68s ease-in-out infinite alternate-reverse;
+}
+@keyframes fog-drift {
+  from {
+    transform: translateX(-8%);
+  }
+  to {
+    transform: translateX(8%);
+  }
+}
+
+.lantern {
+  --mx: 50vw;
+  --my: 50vh;
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle 340px at var(--mx) var(--my),
+    rgba(185, 154, 101, 0.07) 0%,
+    rgba(8, 8, 12, 0.32) 100%
+  );
+}
+
+.moth {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  animation: moth-cross 70s linear 12s infinite;
+}
+.moth .wing-l,
+.moth .wing-r {
+  transform-box: fill-box;
+  animation: wing-beat 0.18s ease-in-out infinite alternate;
+}
+.moth .wing-l {
+  transform-origin: right center;
+}
+.moth .wing-r {
+  transform-origin: left center;
+  animation-direction: alternate-reverse;
+}
+@keyframes wing-beat {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0.45);
+  }
+}
+@keyframes moth-cross {
+  0% {
+    opacity: 0;
+    transform: translate(-6vw, 62vh);
+  }
+  3% {
+    opacity: 0.8;
+  }
+  8% {
+    transform: translate(18vw, 40vh);
+  }
+  14% {
+    transform: translate(36vw, 54vh);
+  }
+  20% {
+    transform: translate(58vw, 26vh);
+  }
+  26% {
+    transform: translate(80vw, 34vh);
+  }
+  30%,
+  100% {
+    opacity: 0;
+    transform: translate(106vw, 20vh);
+  }
+}
+
+/* Slow candle-like flicker, used on the landing wordmark. */
+.flicker {
+  animation: candle 7s steps(1) infinite;
+}
+@keyframes candle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  41% {
+    opacity: 1;
+  }
+  42% {
+    opacity: 0.78;
+  }
+  43% {
+    opacity: 1;
+  }
+  44% {
+    opacity: 0.88;
+  }
+  45% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moth,
+  .fog-b {
+    display: none;
+  }
+  .fog-a {
+    animation: none;
+  }
+  .flicker {
+    animation: none;
+  }
+}
+
+/* Custom cursor is shown only while the pointer is over the 3D canvas. */
+body.spook-cursor,
+body.spook-cursor canvas {
+  cursor: none !important;
+}
+
+/* Brief screen shake used with the jump scare. */
+body.shake #root {
+  animation: shake 0.45s linear 1;
+}
+@keyframes shake {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  15% {
+    transform: translate(-6px, 3px);
+  }
+  30% {
+    transform: translate(5px, -4px);
+  }
+  45% {
+    transform: translate(-4px, -2px);
+  }
+  60% {
+    transform: translate(4px, 3px);
+  }
+  80% {
+    transform: translate(-2px, 1px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.shake #root {
+    animation: none;
+  }
+}
+
+/* Status candle flame flicker. */
+.candle-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: flame 1.8s ease-in-out infinite alternate;
+}
+@keyframes flame {
+  from {
+    transform: scale(1, 1) rotate(-2deg);
+  }
+  to {
+    transform: scale(0.92, 1.08) rotate(2deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .candle-flame {
+    animation: none;
+  }
+}
+
+/* ======================================================================
+   Materials for the interface: aged gilt panels, brass knobs and plates,
+   recessed fields, parchment notes and film grain. All texture is
+   generated (SVG noise), so there are no third-party assets.
+   ====================================================================== */
+:root {
+  /* faint pale specks: paper fibre and film grain */
+  --noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.32 0 0 0 -0.1'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>");
+  /* large soft dark blotches: damp and age */
+  --stain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='420' height='420'><filter id='s'><feTurbulence type='fractalNoise' baseFrequency='0.011' numOctaves='3' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5 0 0 0 0.9'/></filter><rect width='420' height='420' filter='url(%23s)'/></svg>");
+  /* sepia foxing for parchment */
+  --foxing: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='0.02' numOctaves='4' seed='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.36 0 0 0 0 0.2 0 0 0 0 0.07 -1.3 0 0 0 0.68'/></filter><rect width='300' height='300' filter='url(%23f)'/></svg>");
+  /* gilt filigree corners */
+  --corner-tl: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44' fill='none' stroke='%23B99A65'><path d='M1.5 42V9Q1.5 1.5 9 1.5H42' stroke-width='1.2'/><path d='M6 32V12Q6 6 12 6H32' stroke-width='0.8' stroke-opacity='0.5'/><path d='M10.5 10.5Q21 11 19.5 19.5Q11 21 10.5 10.5Z' fill='%23B99A65' fill-opacity='0.35' stroke-width='0.8'/><circle cx='42' cy='1.5' r='1.4' fill='%23B99A65'/><circle cx='1.5' cy='42' r='1.4' fill='%23B99A65'/></svg>");
+  --corner-tr: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44' fill='none' stroke='%23B99A65'><g transform='matrix(-1 0 0 1 44 0)'><path d='M1.5 42V9Q1.5 1.5 9 1.5H42' stroke-width='1.2'/><path d='M6 32V12Q6 6 12 6H32' stroke-width='0.8' stroke-opacity='0.5'/><path d='M10.5 10.5Q21 11 19.5 19.5Q11 21 10.5 10.5Z' fill='%23B99A65' fill-opacity='0.35' stroke-width='0.8'/><circle cx='42' cy='1.5' r='1.4' fill='%23B99A65'/><circle cx='1.5' cy='42' r='1.4' fill='%23B99A65'/></g></svg>");
+  --corner-bl: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44' fill='none' stroke='%23B99A65'><g transform='matrix(1 0 0 -1 0 44)'><path d='M1.5 42V9Q1.5 1.5 9 1.5H42' stroke-width='1.2'/><path d='M6 32V12Q6 6 12 6H32' stroke-width='0.8' stroke-opacity='0.5'/><path d='M10.5 10.5Q21 11 19.5 19.5Q11 21 10.5 10.5Z' fill='%23B99A65' fill-opacity='0.35' stroke-width='0.8'/><circle cx='42' cy='1.5' r='1.4' fill='%23B99A65'/><circle cx='1.5' cy='42' r='1.4' fill='%23B99A65'/></g></svg>");
+  --corner-br: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44' fill='none' stroke='%23B99A65'><g transform='matrix(-1 0 0 -1 44 44)'><path d='M1.5 42V9Q1.5 1.5 9 1.5H42' stroke-width='1.2'/><path d='M6 32V12Q6 6 12 6H32' stroke-width='0.8' stroke-opacity='0.5'/><path d='M10.5 10.5Q21 11 19.5 19.5Q11 21 10.5 10.5Z' fill='%23B99A65' fill-opacity='0.35' stroke-width='0.8'/><circle cx='42' cy='1.5' r='1.4' fill='%23B99A65'/><circle cx='1.5' cy='42' r='1.4' fill='%23B99A65'/></g></svg>");
+  /* polished brass ring with moving highlights */
+  --bezel: conic-gradient(
+    from 200deg,
+    #f3e0ae,
+    #8a6a3a 18%,
+    #d9bd84 34%,
+    #5e4626 52%,
+    #e9d29c 70%,
+    #7a5d33 86%,
+    #f3e0ae
+  );
+}
+
+::selection {
+  background: rgba(122, 31, 43, 0.75);
+  color: #e9e3d8;
+}
+
+@layer components {
+  /* ---------- Aged ebony panel with a double gilt rule and filigree corners ---------- */
+  .panel-aged {
+    --corner: 44px;
+    --co: 6px;
+    --panel: rgba(17, 16, 21, 0.97);
+    background-color: var(--panel);
+    background-image:
+      var(--corner-tl), var(--corner-tr), var(--corner-bl), var(--corner-br),
+      radial-gradient(ellipse 130% 45% at 50% 0%, rgba(41, 33, 61, 0.65), transparent 70%),
+      radial-gradient(ellipse 120% 40% at 50% 100%, rgba(0, 0, 0, 0.55), transparent 70%),
+      var(--noise), var(--stain);
+    background-repeat:
+      no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat;
+    background-position:
+      top var(--co) left var(--co),
+      top var(--co) right var(--co),
+      bottom var(--co) left var(--co),
+      bottom var(--co) right var(--co),
+      0 0,
+      0 0,
+      0 0,
+      0 0;
+    background-size:
+      var(--corner) var(--corner),
+      var(--corner) var(--corner),
+      var(--corner) var(--corner),
+      var(--corner) var(--corner),
+      100% 100%,
+      100% 100%,
+      180px 180px,
+      420px 420px;
+    box-shadow:
+      inset 0 0 0 1px rgba(185, 154, 101, 0.55),
+      inset 0 0 0 4px rgba(10, 9, 12, 0.9),
+      inset 0 0 0 5px rgba(185, 154, 101, 0.22),
+      inset 0 0 110px rgba(0, 0, 0, 0.7),
+      -24px 0 60px rgba(0, 0, 0, 0.65);
+  }
+  .panel-sm {
+    --corner: 18px;
+    --co: 3px;
+    box-shadow:
+      inset 0 0 0 1px rgba(185, 154, 101, 0.5),
+      inset 0 0 30px rgba(0, 0, 0, 0.75),
+      0 6px 18px rgba(0, 0, 0, 0.6);
+  }
+
+  .gilt-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(185, 154, 101, 0.45) transparent;
+  }
+
+  /* ---------- Round brass-bezel knob for the HUD controls ---------- */
+  .brass-knob {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 9999px;
+    color: #c9ab72;
+    border: 2px solid transparent;
+    background:
+      radial-gradient(circle at 38% 30%, #2e2834 0%, #17151b 55%, #0a090c 100%) padding-box,
+      var(--bezel) border-box;
+    box-shadow:
+      0 3px 7px rgba(0, 0, 0, 0.8),
+      0 0 0 1px rgba(0, 0, 0, 0.65),
+      inset 0 2px 5px rgba(0, 0, 0, 0.9),
+      inset 0 -1px 0 rgba(255, 235, 190, 0.08);
+    transition:
+      color 0.3s,
+      box-shadow 0.5s,
+      transform 0.12s;
+  }
+  .brass-knob svg {
+    filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.95));
+  }
+  .brass-knob:hover,
+  .brass-knob:active {
+    color: #e9e3d8;
+    box-shadow:
+      0 3px 7px rgba(0, 0, 0, 0.8),
+      0 0 0 1px rgba(0, 0, 0, 0.65),
+      inset 0 2px 5px rgba(0, 0, 0, 0.9),
+      0 0 18px rgba(255, 170, 70, 0.3);
+  }
+  .brass-knob:active {
+    transform: translateY(1px);
+  }
+  /* A switched-on control glows like a lamp behind smoked glass. */
+  .brass-knob[aria-pressed='true'] {
+    color: #fff1d0;
+    background:
+      radial-gradient(circle at 50% 45%, #5c4121 0%, #2a1d10 58%, #120c07 100%) padding-box,
+      var(--bezel) border-box;
+    animation: lamp-breathe 6s ease-in-out infinite;
+  }
+  .brass-knob[aria-pressed='true'] svg {
+    filter: drop-shadow(0 0 4px rgba(255, 182, 74, 0.8));
+  }
+
+  /* ---------- Engraved brass plate with two screws ---------- */
+  .brass-plate {
+    position: relative;
+    color: #1d160c;
+    border: 1px solid #4a381d;
+    border-radius: 2px;
+    background:
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 3px),
+      linear-gradient(180deg, #ecd7a2 0%, #c9aa70 38%, #a2834e 58%, #c7a96f 84%, #8d7043 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 246, 220, 0.7),
+      inset 0 -1px 0 rgba(60, 40, 15, 0.5),
+      0 1px 0 #2c2010,
+      0 4px 12px rgba(0, 0, 0, 0.65);
+    text-shadow: 0 1px 0 rgba(255, 240, 205, 0.55);
+    transition:
+      filter 0.3s,
+      box-shadow 0.4s,
+      transform 0.1s;
+  }
+  .brass-plate::before,
+  .brass-plate::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin-top: -3px;
+    border-radius: 9999px;
+    background:
+      linear-gradient(45deg, transparent 40%, rgba(40, 28, 12, 0.9) 40% 60%, transparent 60%),
+      radial-gradient(circle at 35% 35%, #f6e7c0, #8f7246 70%, #5a4424);
+    box-shadow: 0 0 0 0.5px rgba(40, 28, 12, 0.7);
+  }
+  .brass-plate::before {
+    left: 8px;
+  }
+  .brass-plate::after {
+    right: 8px;
+    background:
+      linear-gradient(120deg, transparent 40%, rgba(40, 28, 12, 0.9) 40% 60%, transparent 60%),
+      radial-gradient(circle at 35% 35%, #f6e7c0, #8f7246 70%, #5a4424);
+  }
+  .brass-plate:hover:not(:disabled) {
+    filter: brightness(1.08);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 246, 220, 0.7),
+      inset 0 -1px 0 rgba(60, 40, 15, 0.5),
+      0 1px 0 #2c2010,
+      0 4px 12px rgba(0, 0, 0, 0.65),
+      0 0 22px rgba(255, 180, 90, 0.32);
+  }
+  .brass-plate:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .brass-plate:disabled {
+    filter: grayscale(0.4) brightness(0.65);
+    cursor: wait;
+  }
+
+  /* ---------- Ebony plate with a gilt hairline, for secondary actions ---------- */
+  .gilt-outline {
+    color: #c9ab72;
+    border: 1px solid rgba(185, 154, 101, 0.75);
+    border-radius: 2px;
+    background: linear-gradient(180deg, #1e1b24 0%, #0f0e12 100%);
+    box-shadow:
+      inset 0 0 0 2px #0f0e12,
+      inset 0 0 0 3px rgba(185, 154, 101, 0.22),
+      0 3px 8px rgba(0, 0, 0, 0.6);
+    transition:
+      color 0.3s,
+      border-color 0.3s,
+      box-shadow 0.4s;
+  }
+  .gilt-outline:hover:not(:disabled),
+  .gilt-outline[aria-pressed='true'] {
+    color: #e9e3d8;
+    border-color: #b99a65;
+    box-shadow:
+      inset 0 0 0 2px #0f0e12,
+      inset 0 0 0 3px rgba(185, 154, 101, 0.35),
+      0 3px 8px rgba(0, 0, 0, 0.6),
+      0 0 18px rgba(255, 170, 70, 0.22);
+  }
+  .gilt-outline[aria-pressed='true'] {
+    background: linear-gradient(180deg, #3a2a16 0%, #1a120a 100%);
+  }
+  .gilt-outline:disabled {
+    opacity: 0.4;
+    cursor: wait;
+  }
+
+  .brass-knob:focus-visible,
+  .brass-plate:focus-visible,
+  .gilt-outline:focus-visible {
+    outline: 2px solid #e9e3d8;
+    outline-offset: 2px;
+  }
+
+  /* ---------- Recessed form field ---------- */
+  .field-inset {
+    width: 100%;
+    border-radius: 2px;
+    color: #e9e3d8;
+    caret-color: #b99a65;
+    border: 1px solid rgba(133, 129, 139, 0.35);
+    border-bottom-color: rgba(185, 154, 101, 0.5);
+    background: linear-gradient(180deg, #0c0b0f 0%, #17151c 100%);
+    box-shadow:
+      inset 0 2px 6px rgba(0, 0, 0, 0.85),
+      0 1px 0 rgba(233, 227, 216, 0.04);
+    transition:
+      border-color 0.3s,
+      box-shadow 0.4s;
+  }
+  .field-inset::placeholder {
+    color: #85818b;
+  }
+  .field-inset:focus {
+    outline: none;
+    border-color: #b99a65;
+    box-shadow:
+      inset 0 2px 6px rgba(0, 0, 0, 0.85),
+      0 0 0 1px rgba(185, 154, 101, 0.45),
+      0 0 18px rgba(255, 170, 70, 0.14);
+  }
+
+  /* ---------- Museum label card and gilt picture frame ---------- */
+  .ebony-card {
+    border-radius: 2px;
+    padding: 0.35rem 0.9rem;
+    background: linear-gradient(180deg, #0b0a0e 0%, #141218 100%);
+    box-shadow:
+      inset 0 2px 8px rgba(0, 0, 0, 0.85),
+      inset 0 0 0 1px rgba(185, 154, 101, 0.25);
+  }
+  .gilt-frame {
+    padding: 7px;
+    border: 1px solid #2a1f10;
+    background: linear-gradient(
+      135deg,
+      #5a4424 0%,
+      #e6cf98 18%,
+      #8a6a3a 38%,
+      #d8bd85 62%,
+      #6b5230 82%,
+      #c9ab72 100%
+    );
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 240, 200, 0.35),
+      inset 0 0 0 6px rgba(0, 0, 0, 0.12),
+      0 14px 30px rgba(0, 0, 0, 0.75);
+  }
+  .gilt-frame-sm {
+    padding: 2px;
+  }
+
+  /* ---------- Torn parchment for found artist notes ---------- */
+  .parchment {
+    color: #2a1d12;
+    background-color: #dcc79c;
+    background-image:
+      radial-gradient(ellipse at 45% 40%, rgba(244, 233, 205, 0.9) 0%, transparent 70%),
+      var(--foxing);
+    box-shadow:
+      inset 0 0 34px rgba(110, 62, 20, 0.6),
+      inset 0 0 5px rgba(60, 30, 10, 0.6);
+    clip-path: polygon(
+      0% 3%,
+      6% 0%,
+      14% 2%,
+      22% 0.5%,
+      31% 2%,
+      40% 0%,
+      52% 2.5%,
+      61% 0.5%,
+      70% 2%,
+      79% 0%,
+      88% 2%,
+      95% 0.5%,
+      100% 3%,
+      99% 22%,
+      100% 45%,
+      98.6% 70%,
+      100% 97%,
+      93% 100%,
+      84% 98%,
+      75% 100%,
+      64% 98.5%,
+      55% 100%,
+      45% 98%,
+      34% 100%,
+      24% 98.5%,
+      14% 100%,
+      5% 98%,
+      0% 100%,
+      1% 75%,
+      0% 50%,
+      1.4% 25%
+    );
+  }
+
+  /* ---------- Spectral glow on display titles ---------- */
+  .ghost-text {
+    text-shadow:
+      0 0 14px rgba(167, 155, 208, 0.3),
+      0 1px 2px rgba(0, 0, 0, 0.9);
+    animation: ghost-drift 11s ease-in-out infinite;
+  }
+
+  /* ---------- Film grain over the whole scene ---------- */
+  .film-grain {
+    position: absolute;
+    inset: -50%;
+    background-image: var(--noise);
+    background-size: 180px 180px;
+    opacity: 0.55;
+    animation: grain 2s steps(4) infinite;
+  }
+}
+
+@keyframes lamp-breathe {
+  0%,
+  100% {
+    box-shadow:
+      0 3px 7px rgba(0, 0, 0, 0.8),
+      0 0 0 1px rgba(0, 0, 0, 0.65),
+      inset 0 0 8px rgba(255, 170, 70, 0.35),
+      0 0 16px rgba(255, 170, 70, 0.38);
+  }
+  50% {
+    box-shadow:
+      0 3px 7px rgba(0, 0, 0, 0.8),
+      0 0 0 1px rgba(0, 0, 0, 0.65),
+      inset 0 0 6px rgba(255, 170, 70, 0.25),
+      0 0 11px rgba(255, 170, 70, 0.22);
+  }
+}
+@keyframes ghost-drift {
+  0%,
+  100% {
+    text-shadow:
+      0 0 14px rgba(167, 155, 208, 0.3),
+      0 1px 2px rgba(0, 0, 0, 0.9);
+  }
+  50% {
+    text-shadow:
+      3px -1px 18px rgba(167, 155, 208, 0.5),
+      -2px 1px 1px rgba(167, 155, 208, 0.14),
+      0 1px 2px rgba(0, 0, 0, 0.9);
+  }
+}
+/* Two position changes per second: grain, not flashing. */
+@keyframes grain {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-7%, 4%);
+  }
+  50% {
+    transform: translate(5%, -6%);
+  }
+  75% {
+    transform: translate(-3%, 8%);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .film-grain,
+  .ghost-text,
+  .brass-knob[aria-pressed='true'] {
+    animation: none;
+  }
+}
